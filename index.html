@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Recursos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2D3047;
+            --secondary: #419D78;
+            --accent: #E0A458;
+            --danger: #E63946;
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #1A1A1A;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.5em;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5em;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-size: 0.9em;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(65, 157, 120, 0.1);
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-size: 1em;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: #358863;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(65, 157, 120, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #c72e3a;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background: #c98d47;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .resource-card, .recipe-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .resource-card:hover, .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            border-color: var(--secondary);
+        }
+
+        .resource-image, .recipe-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+        }
+
+        .resource-content, .recipe-content {
+            padding: 20px;
+        }
+
+        .resource-name, .recipe-name {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0;
+        }
+
+        .tag {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85em;
+            flex: 1;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        .search-bar:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(65, 157, 120, 0.1);
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .price-stars {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .star-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stars {
+            color: var(--accent);
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--secondary) 0%, #358863 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(65, 157, 120, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .timer-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px var(--shadow);
+            margin-bottom: 15px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .timer-display {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .timer-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .objectives-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .objective-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px var(--shadow);
+            border-left: 5px solid var(--secondary);
+        }
+
+        .objective-card.completed {
+            opacity: 0.6;
+            border-left-color: var(--text-light);
+        }
+
+        .objective-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .objective-name {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .objective-card.completed .objective-name {
+            text-decoration: line-through;
+        }
+
+        .progress-bar {
+            background: var(--border);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--accent) 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .objective-item {
+            padding: 10px;
+            background: var(--bg);
+            border-radius: 6px;
+            margin: 8px 0;
+        }
+
+        .ingredient-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .ingredient-row {
+            display: grid;
+            grid-template-columns: 1fr 100px auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .product-type-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .price-stars {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🌾 Gestor de Recursos</h1>
+            <nav>
+                <button class="nav-btn active" onclick="showSection('gestion-recursos')">+ Nuevo Recurso</button>
+                <button class="nav-btn" onclick="showSection('inventario')">📦 Inventario</button>
+                <button class="nav-btn" onclick="showSection('crear-receta')">🍳 Crear Receta</button>
+                <button class="nav-btn" onclick="showSection('libro-recetas')">📖 Libro de Recetas</button>
+                <button class="nav-btn" onclick="showSection('productos')">✨ Productos Preparados</button>
+                <button class="nav-btn" onclick="showSection('temporizadores')">⏰ Temporizadores</button>
+                <button class="nav-btn" onclick="showSection('objetivos')">🎯 Objetivos</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- GESTIÓN DE RECURSOS -->
+        <section id="gestion-recursos" class="section active">
+            <div class="card">
+                <h2 class="card-title">Agregar Nuevo Recurso</h2>
+                <form id="resource-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre del Recurso *</label>
+                            <input type="text" id="resource-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Localización</label>
+                            <input type="text" id="resource-location" placeholder="ej: Huerto A, Sección 3">
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Árbol</label>
+                            <input type="text" id="resource-tree-type" placeholder="ej: Manzano, Naranjo">
+                        </div>
+                        <div class="form-group">
+                            <label>Etiquetas (separadas por comas)</label>
+                            <input type="text" id="resource-tags" placeholder="ej: vegetal, orgánico">
+                        </div>
+                        <div class="form-group">
+                            <label>Tiempo de Producción</label>
+                            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+                                <input type="number" id="resource-time" min="0" value="0">
+                                <select id="resource-time-unit">
+                                    <option value="inmediato">Inmediato</option>
+                                    <option value="segundos">Segundos</option>
+                                    <option value="minutos">Minutos</option>
+                                    <option value="horas">Horas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad por Producción</label>
+                            <input type="number" id="resource-production-qty" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad en Inventario</label>
+                            <input type="number" id="resource-inventory" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Precio de Compra (€)</label>
+                            <input type="number" id="resource-purchase-price" min="0" step="1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Precio por Unidad (€)</label>
+                            <input type="number" id="resource-price" min="0" step="1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>URL de Foto (opcional)</label>
+                            <input type="url" id="resource-photo" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin: 20px 0;">
+                        <label>Precios según Estrellas (€)</label>
+                        <div class="price-stars">
+                            <div class="star-input">
+                                <div class="stars">⭐</div>
+                                <input type="number" id="resource-price-1" min="0" step="1" value="0">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐</div>
+                                <input type="number" id="resource-price-2" min="0" step="1" value="0">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐⭐</div>
+                                <input type="number" id="resource-price-3" min="0" step="1" value="0">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐⭐⭐</div>
+                                <input type="number" id="resource-price-4" min="0" step="1" value="0">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐⭐⭐⭐</div>
+                                <input type="number" id="resource-price-5" min="0" step="1" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">Agregar Recurso</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- INVENTARIO DE RECURSOS -->
+        <section id="inventario" class="section">
+            <div class="card">
+                <h2 class="card-title">Inventario de Recursos</h2>
+                <input type="text" class="search-bar" id="search-resources" placeholder="🔍 Buscar por nombre o etiquetas...">
+                <div class="grid" id="resources-grid"></div>
+            </div>
+        </section>
+
+        <!-- CREAR NUEVA RECETA -->
+        <section id="crear-receta" class="section">
+            <div class="card">
+                <h2 class="card-title">Crear Nueva Receta</h2>
+                <form id="recipe-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre de la Receta *</label>
+                            <input type="text" id="recipe-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>URL de la Foto (opcional)</label>
+                            <input type="url" id="recipe-photo" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin: 20px 0;">
+                        <label>Ingredientes</label>
+                        <div id="ingredients-list" class="ingredient-list">
+                            <!-- Ingredientes dinámicos -->
+                        </div>
+                        <button type="button" class="btn btn-accent" onclick="addIngredient()">+ Agregar Ingrediente</button>
+                    </div>
+
+                    <div class="form-group" style="margin: 20px 0;">
+                        <label>Precio por Estrellas (€)</label>
+                        <div class="price-stars" id="star-prices">
+                            <div class="star-input">
+                                <div class="stars">⭐</div>
+                                <input type="number" id="price-1" min="0" step="1" value="50">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐</div>
+                                <input type="number" id="price-2" min="0" step="1" value="100">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐⭐</div>
+                                <input type="number" id="price-3" min="0" step="1" value="150">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐⭐⭐</div>
+                                <input type="number" id="price-4" min="0" step="1" value="200">
+                            </div>
+                            <div class="star-input">
+                                <div class="stars">⭐⭐⭐⭐⭐</div>
+                                <input type="number" id="price-5" min="0" step="1" value="250">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">Crear Receta</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- LIBRO DE RECETAS -->
+        <section id="libro-recetas" class="section">
+            <div class="card">
+                <h2 class="card-title">Libro de Recetas</h2>
+                <input type="text" class="search-bar" id="search-recipes" placeholder="🔍 Buscar por nombre o ingredientes...">
+                <div class="grid" id="recipes-grid"></div>
+            </div>
+        </section>
+
+        <!-- PRODUCTOS PREPARADOS -->
+        <section id="productos" class="section">
+            <div class="card">
+                <h2 class="card-title">Registrar Producto Preparado</h2>
+                <form id="product-form">
+                    <div class="product-type-toggle">
+                        <div class="toggle-btn active" onclick="setProductType('recipe')">Receta</div>
+                        <div class="toggle-btn" onclick="setProductType('resource')">Recurso</div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group" id="recipe-select-group">
+                            <label>Selecciona la Receta *</label>
+                            <select id="product-recipe" required>
+                                <option value="">-- Seleccionar --</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="resource-select-group" style="display: none;">
+                            <label>Selecciona el Recurso *</label>
+                            <select id="product-resource">
+                                <option value="">-- Seleccionar --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cantidad del Producto *</label>
+                            <input type="number" id="product-quantity" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Estrellas (0 si no aplica)</label>
+                            <select id="product-stars">
+                                <option value="0">Sin estrellas</option>
+                                <option value="1">⭐ 1 Estrella</option>
+                                <option value="2">⭐⭐ 2 Estrellas</option>
+                                <option value="3">⭐⭐⭐ 3 Estrellas</option>
+                                <option value="4">⭐⭐⭐⭐ 4 Estrellas</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 Estrellas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="product-sold">
+                                <span>Se vendió (dejar sin marcar si quedó en inventario)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Registrar Producto</button>
+                </form>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Hoy</div>
+                    <div class="stat-value" id="stat-today">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Esta Semana</div>
+                    <div class="stat-value" id="stat-week">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Este Mes</div>
+                    <div class="stat-value" id="stat-month">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Registro de Productos</h2>
+                <div class="stats-container">
+                    <div class="stat-card" style="background: linear-gradient(135deg, var(--accent) 0%, #c98d47 100%);">
+                        <div class="stat-label">Productos Creados</div>
+                        <div class="stat-value" id="total-created">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, var(--primary) 0%, #1f2235 100%);">
+                        <div class="stat-label">Productos Vendidos</div>
+                        <div class="stat-value" id="total-sold">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="stat-label">Ingresos Totales</div>
+                        <div class="stat-value" id="total-revenue">0€</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TEMPORIZADORES -->
+        <section id="temporizadores" class="section">
+            <div class="card">
+                <h2 class="card-title">Nuevo Temporizador</h2>
+                <form id="timer-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>¿Qué estás plantando/produciendo? *</label>
+                            <input type="text" id="timer-name" required placeholder="ej: Tomates, Pan, etc.">
+                        </div>
+                        <div class="form-group">
+                            <label>Tiempo</label>
+                            <div class="time-inputs">
+                                <div>
+                                    <label style="font-size: 0.8em;">Horas</label>
+                                    <input type="number" id="timer-hours" min="0" value="0">
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.8em;">Minutos</label>
+                                    <input type="number" id="timer-minutes" min="0" max="59" value="0">
+                                </div>
+                                <div>
+                                    <label style="font-size: 0.8em;">Segundos</label>
+                                    <input type="number" id="timer-seconds" min="0" max="59" value="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn">Iniciar Temporizador</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Temporizadores Activos</h2>
+                <div id="active-timers"></div>
+            </div>
+        </section>
+
+        <!-- OBJETIVOS -->
+        <section id="objetivos" class="section">
+            <div class="card">
+                <h2 class="card-title">Gestión de Objetivos</h2>
+                
+                <div class="objectives-tabs">
+                    <button class="tab-btn active" onclick="showObjectiveTab('diarios')">Diarios</button>
+                    <button class="tab-btn" onclick="showObjectiveTab('semanales')">Semanales</button>
+                    <button class="tab-btn" onclick="showObjectiveTab('mensuales')">Mensuales</button>
+                </div>
+
+                <button class="btn btn-accent" onclick="openObjectiveModal()">+ Nuevo Objetivo</button>
+
+                <div id="objectives-diarios" class="objectives-list" style="margin-top: 20px;"></div>
+                <div id="objectives-semanales" class="objectives-list" style="margin-top: 20px; display: none;"></div>
+                <div id="objectives-mensuales" class="objectives-list" style="margin-top: 20px; display: none;"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para editar recursos -->
+    <div id="edit-resource-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEditResourceModal()">&times;</span>
+            <h2 class="card-title">Editar Recurso</h2>
+            <form id="edit-resource-form">
+                <input type="hidden" id="edit-resource-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nombre del Recurso *</label>
+                        <input type="text" id="edit-resource-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Localización</label>
+                        <input type="text" id="edit-resource-location">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Árbol</label>
+                        <input type="text" id="edit-resource-tree-type">
+                    </div>
+                    <div class="form-group">
+                        <label>Etiquetas</label>
+                        <input type="text" id="edit-resource-tags">
+                    </div>
+                    <div class="form-group">
+                        <label>Tiempo de Producción</label>
+                        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+                            <input type="number" id="edit-resource-time" min="0">
+                            <select id="edit-resource-time-unit">
+                                <option value="inmediato">Inmediato</option>
+                                <option value="segundos">Segundos</option>
+                                <option value="minutos">Minutos</option>
+                                <option value="horas">Horas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad por Producción</label>
+                        <input type="number" id="edit-resource-production-qty" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad en Inventario</label>
+                        <input type="number" id="edit-resource-inventory" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio de Compra (€)</label>
+                        <input type="number" id="edit-resource-purchase-price" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio por Unidad (€)</label>
+                        <input type="number" id="edit-resource-price" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>URL de Foto</label>
+                        <input type="url" id="edit-resource-photo">
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin: 20px 0;">
+                    <label>Precios según Estrellas (€)</label>
+                    <div class="price-stars">
+                        <div class="star-input">
+                            <div class="stars">⭐</div>
+                            <input type="number" id="edit-resource-price-1" min="0" step="1" value="0">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐</div>
+                            <input type="number" id="edit-resource-price-2" min="0" step="1" value="0">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐⭐</div>
+                            <input type="number" id="edit-resource-price-3" min="0" step="1" value="0">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐⭐⭐</div>
+                            <input type="number" id="edit-resource-price-4" min="0" step="1" value="0">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                            <input type="number" id="edit-resource-price-5" min="0" step="1" value="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para editar recetas -->
+    <div id="edit-recipe-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEditRecipeModal()">&times;</span>
+            <h2 class="card-title">Editar Receta</h2>
+            <form id="edit-recipe-form">
+                <input type="hidden" id="edit-recipe-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nombre de la Receta *</label>
+                        <input type="text" id="edit-recipe-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>URL de la Foto</label>
+                        <input type="url" id="edit-recipe-photo">
+                    </div>
+                </div>
+                <div class="form-group" style="margin: 20px 0;">
+                    <label>Ingredientes</label>
+                    <div id="edit-ingredients-list" class="ingredient-list"></div>
+                    <button type="button" class="btn btn-accent" onclick="addEditIngredient()">+ Agregar Ingrediente</button>
+                </div>
+                <div class="form-group" style="margin: 20px 0;">
+                    <label>Precio por Estrellas (€)</label>
+                    <div class="price-stars">
+                        <div class="star-input">
+                            <div class="stars">⭐</div>
+                            <input type="number" id="edit-price-1" min="0" step="1">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐</div>
+                            <input type="number" id="edit-price-2" min="0" step="1">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐⭐</div>
+                            <input type="number" id="edit-price-3" min="0" step="1">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐⭐⭐</div>
+                            <input type="number" id="edit-price-4" min="0" step="1">
+                        </div>
+                        <div class="star-input">
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                            <input type="number" id="edit-price-5" min="0" step="1">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para crear objetivo -->
+    <div id="objective-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeObjectiveModal()">&times;</span>
+            <h2 class="card-title">Nuevo Objetivo</h2>
+            <form id="objective-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tipo de Objetivo *</label>
+                        <select id="objective-type" required>
+                            <option value="diarios">Diario</option>
+                            <option value="semanales">Semanal</option>
+                            <option value="mensuales">Mensual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del Objetivo *</label>
+                        <input type="text" id="objective-name" required placeholder="ej: Producir 100 platos">
+                    </div>
+                    <div class="form-group">
+                        <label>Cantidad Total *</label>
+                        <input type="number" id="objective-total" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Progreso Actual</label>
+                        <input type="number" id="objective-progress" min="0" value="0">
+                    </div>
+                </div>
+                <div class="form-group" style="margin: 20px 0;">
+                    <label>Ítems del Objetivo (opcional)</label>
+                    <div id="objective-items-list" class="ingredient-list"></div>
+                    <button type="button" class="btn btn-accent" onclick="addObjectiveItem()">+ Agregar Ítem</button>
+                </div>
+                <button type="submit" class="btn">Crear Objetivo</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Datos almacenados en localStorage
+        let resources = JSON.parse(localStorage.getItem('resources')) || [];
+        let recipes = JSON.parse(localStorage.getItem('recipes')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let timers = JSON.parse(localStorage.getItem('timers')) || [];
+        let objectives = JSON.parse(localStorage.getItem('objectives')) || {
+            diarios: [],
+            semanales: [],
+            mensuales: []
+        };
+
+        let currentProductType = 'recipe';
+        let currentObjectiveTab = 'diarios';
+
+        // Navegación
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            // Actualizar selectores y renderizar cuando sea necesario
+            if (sectionId === 'crear-receta') {
+                updateIngredientSelectors();
+            } else if (sectionId === 'productos') {
+                updateProductSelectors();
+                updateProductStats();
+            } else if (sectionId === 'inventario') {
+                renderResources();
+            } else if (sectionId === 'libro-recetas') {
+                renderRecipes();
+            } else if (sectionId === 'temporizadores') {
+                renderActiveTimers();
+            } else if (sectionId === 'objetivos') {
+                renderObjectives();
+            }
+        }
+
+        // GESTIÓN DE RECURSOS
+        document.getElementById('resource-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const resource = {
+                id: Date.now(),
+                name: document.getElementById('resource-name').value,
+                location: document.getElementById('resource-location').value,
+                treeType: document.getElementById('resource-tree-type').value,
+                tags: document.getElementById('resource-tags').value.split(',').map(t => t.trim()).filter(t => t),
+                productionTime: parseInt(document.getElementById('resource-time').value),
+                timeUnit: document.getElementById('resource-time-unit').value,
+                productionQty: parseInt(document.getElementById('resource-production-qty').value),
+                inventory: parseInt(document.getElementById('resource-inventory').value),
+                purchasePrice: parseInt(document.getElementById('resource-purchase-price').value),
+                price: parseInt(document.getElementById('resource-price').value),
+                photo: document.getElementById('resource-photo').value,
+                starPrices: {
+                    1: parseInt(document.getElementById('resource-price-1').value) || 0,
+                    2: parseInt(document.getElementById('resource-price-2').value) || 0,
+                    3: parseInt(document.getElementById('resource-price-3').value) || 0,
+                    4: parseInt(document.getElementById('resource-price-4').value) || 0,
+                    5: parseInt(document.getElementById('resource-price-5').value) || 0
+                }
+            };
+
+            resources.push(resource);
+            localStorage.setItem('resources', JSON.stringify(resources));
+            
+            this.reset();
+            alert('✅ Recurso agregado exitosamente!');
+        });
+
+        function renderResources(searchTerm = '') {
+            const grid = document.getElementById('resources-grid');
+            const filtered = resources.filter(r => {
+                const search = searchTerm.toLowerCase();
+                return r.name.toLowerCase().includes(search) || 
+                       r.tags.some(tag => tag.toLowerCase().includes(search));
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="no-results">No se encontraron recursos</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(resource => `
+                <div class="resource-card">
+                    ${resource.photo ? 
+                        `<img src="${resource.photo}" alt="${resource.name}" class="resource-image" onerror="this.outerHTML='<div class=\\'resource-image\\'>${resource.name.charAt(0)}</div>'">` :
+                        `<div class="resource-image">${resource.name.charAt(0)}</div>`
+                    }
+                    <div class="resource-content">
+                        <div class="resource-name">${resource.name}</div>
+                        ${resource.location ? `
+                            <div class="info-row">
+                                <span class="info-label">📍 Localización:</span>
+                                <span>${resource.location}</span>
+                            </div>
+                        ` : ''}
+                        ${resource.treeType ? `
+                            <div class="info-row">
+                                <span class="info-label">🌳 Tipo:</span>
+                                <span>${resource.treeType}</span>
+                            </div>
+                        ` : ''}
+                        ${resource.tags.length > 0 ? `
+                            <div class="tags">
+                                ${resource.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="info-row">
+                            <span class="info-label">Inventario:</span>
+                            <span>${resource.inventory} unidades</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Tiempo:</span>
+                            <span>${resource.productionTime} ${resource.timeUnit}</span>
+                        </div>
+                        ${resource.purchasePrice !== undefined ? `
+                            <div class="info-row">
+                                <span class="info-label">Precio Compra:</span>
+                                <span>${resource.purchasePrice}€</span>
+                            </div>
+                        ` : ''}
+                        <div class="info-row">
+                            <span class="info-label">Precio Venta:</span>
+                            <span>${resource.price}€</span>
+                        </div>
+                        ${resource.starPrices && (resource.starPrices[1] > 0 || resource.starPrices[2] > 0 || resource.starPrices[3] > 0 || resource.starPrices[4] > 0 || resource.starPrices[5] > 0) ? `
+                            <div style="margin: 10px 0; font-size: 0.85em;">
+                                <div style="font-weight: 600; margin-bottom: 5px;">Precios por estrellas:</div>
+                                ${resource.starPrices[1] > 0 ? `<div>⭐ ${resource.starPrices[1]}€</div>` : ''}
+                                ${resource.starPrices[2] > 0 ? `<div>⭐⭐ ${resource.starPrices[2]}€</div>` : ''}
+                                ${resource.starPrices[3] > 0 ? `<div>⭐⭐⭐ ${resource.starPrices[3]}€</div>` : ''}
+                                ${resource.starPrices[4] > 0 ? `<div>⭐⭐⭐⭐ ${resource.starPrices[4]}€</div>` : ''}
+                                ${resource.starPrices[5] > 0 ? `<div>⭐⭐⭐⭐⭐ ${resource.starPrices[5]}€</div>` : ''}
+                            </div>
+                        ` : ''}
+                        <div class="card-actions">
+                            <button class="btn btn-small btn-accent" onclick="editResource(${resource.id})">Editar</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteResource(${resource.id})">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('search-resources').addEventListener('input', function(e) {
+            renderResources(e.target.value);
+        });
+
+        function editResource(id) {
+            const resource = resources.find(r => r.id === id);
+            if (!resource) return;
+
+            document.getElementById('edit-resource-id').value = resource.id;
+            document.getElementById('edit-resource-name').value = resource.name;
+            document.getElementById('edit-resource-location').value = resource.location || '';
+            document.getElementById('edit-resource-tree-type').value = resource.treeType || '';
+            document.getElementById('edit-resource-tags').value = resource.tags.join(', ');
+            document.getElementById('edit-resource-time').value = resource.productionTime;
+            document.getElementById('edit-resource-time-unit').value = resource.timeUnit;
+            document.getElementById('edit-resource-production-qty').value = resource.productionQty;
+            document.getElementById('edit-resource-inventory').value = resource.inventory;
+            document.getElementById('edit-resource-purchase-price').value = resource.purchasePrice || 0;
+            document.getElementById('edit-resource-price').value = resource.price;
+            document.getElementById('edit-resource-photo').value = resource.photo || '';
+            
+            // Cargar precios por estrellas
+            if (resource.starPrices) {
+                document.getElementById('edit-resource-price-1').value = resource.starPrices[1] || 0;
+                document.getElementById('edit-resource-price-2').value = resource.starPrices[2] || 0;
+                document.getElementById('edit-resource-price-3').value = resource.starPrices[3] || 0;
+                document.getElementById('edit-resource-price-4').value = resource.starPrices[4] || 0;
+                document.getElementById('edit-resource-price-5').value = resource.starPrices[5] || 0;
+            }
+
+            document.getElementById('edit-resource-modal').classList.add('active');
+        }
+
+        function closeEditResourceModal() {
+            document.getElementById('edit-resource-modal').classList.remove('active');
+        }
+
+        document.getElementById('edit-resource-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('edit-resource-id').value);
+            const index = resources.findIndex(r => r.id === id);
+            
+            if (index !== -1) {
+                resources[index] = {
+                    id: id,
+                    name: document.getElementById('edit-resource-name').value,
+                    location: document.getElementById('edit-resource-location').value,
+                    treeType: document.getElementById('edit-resource-tree-type').value,
+                    tags: document.getElementById('edit-resource-tags').value.split(',').map(t => t.trim()).filter(t => t),
+                    productionTime: parseInt(document.getElementById('edit-resource-time').value),
+                    timeUnit: document.getElementById('edit-resource-time-unit').value,
+                    productionQty: parseInt(document.getElementById('edit-resource-production-qty').value),
+                    inventory: parseInt(document.getElementById('edit-resource-inventory').value),
+                    purchasePrice: parseInt(document.getElementById('edit-resource-purchase-price').value),
+                    price: parseInt(document.getElementById('edit-resource-price').value),
+                    photo: document.getElementById('edit-resource-photo').value,
+                    starPrices: {
+                        1: parseInt(document.getElementById('edit-resource-price-1').value) || 0,
+                        2: parseInt(document.getElementById('edit-resource-price-2').value) || 0,
+                        3: parseInt(document.getElementById('edit-resource-price-3').value) || 0,
+                        4: parseInt(document.getElementById('edit-resource-price-4').value) || 0,
+                        5: parseInt(document.getElementById('edit-resource-price-5').value) || 0
+                    }
+                };
+
+                localStorage.setItem('resources', JSON.stringify(resources));
+                renderResources();
+                closeEditResourceModal();
+                alert('✅ Recurso actualizado!');
+            }
+        });
+
+        function deleteResource(id) {
+            if (confirm('¿Estás seguro de eliminar este recurso?')) {
+                resources = resources.filter(r => r.id !== id);
+                localStorage.setItem('resources', JSON.stringify(resources));
+                renderResources();
+            }
+        }
+
+        // GESTIÓN DE RECETAS
+        function addIngredient() {
+            const container = document.getElementById('ingredients-list');
+            const ingredientRow = document.createElement('div');
+            ingredientRow.className = 'ingredient-row';
+            ingredientRow.innerHTML = `
+                <select class="ingredient-select" required>
+                    <option value="">-- Seleccionar recurso --</option>
+                    ${resources.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+                </select>
+                <input type="number" class="ingredient-qty" min="1" value="1" placeholder="Cantidad" required>
+                <button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">X</button>
+            `;
+            container.appendChild(ingredientRow);
+        }
+
+        function updateIngredientSelectors() {
+            addIngredient(); // Agregar al menos un ingrediente por defecto
+        }
+
+        document.getElementById('recipe-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const ingredientRows = document.querySelectorAll('#ingredients-list .ingredient-row');
+            const ingredients = [];
+            
+            ingredientRows.forEach(row => {
+                const resourceId = parseInt(row.querySelector('.ingredient-select').value);
+                const qty = parseInt(row.querySelector('.ingredient-qty').value);
+                if (resourceId && qty) {
+                    ingredients.push({ resourceId, quantity: qty });
+                }
+            });
+
+            if (ingredients.length === 0) {
+                alert('Debes agregar al menos un ingrediente');
+                return;
+            }
+
+            const recipe = {
+                id: Date.now(),
+                name: document.getElementById('recipe-name').value,
+                photo: document.getElementById('recipe-photo').value,
+                ingredients: ingredients,
+                prices: {
+                    1: parseInt(document.getElementById('price-1').value),
+                    2: parseInt(document.getElementById('price-2').value),
+                    3: parseInt(document.getElementById('price-3').value),
+                    4: parseInt(document.getElementById('price-4').value),
+                    5: parseInt(document.getElementById('price-5').value)
+                },
+                preparedCount: 0
+            };
+
+            recipes.push(recipe);
+            localStorage.setItem('recipes', JSON.stringify(recipes));
+            
+            this.reset();
+            document.getElementById('ingredients-list').innerHTML = '';
+            alert('✅ Receta creada exitosamente!');
+        });
+
+        function renderRecipes(searchTerm = '') {
+            const grid = document.getElementById('recipes-grid');
+            const filtered = recipes.filter(r => {
+                const search = searchTerm.toLowerCase();
+                const ingredientNames = r.ingredients.map(ing => {
+                    const resource = resources.find(res => res.id === ing.resourceId);
+                    return resource ? resource.name : '';
+                }).join(' ');
+                return r.name.toLowerCase().includes(search) || 
+                       ingredientNames.toLowerCase().includes(search);
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="no-results">No se encontraron recetas</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(recipe => {
+                const ingredientsList = recipe.ingredients.map(ing => {
+                    const resource = resources.find(r => r.id === ing.resourceId);
+                    return resource ? `${resource.name} (${ing.quantity})` : '';
+                }).filter(i => i).join(', ');
+
+                return `
+                    <div class="recipe-card">
+                        ${recipe.photo ? 
+                            `<img src="${recipe.photo}" alt="${recipe.name}" class="recipe-image" onerror="this.outerHTML='<div class=\\'recipe-image\\'>${recipe.name.charAt(0)}</div>'">` :
+                            `<div class="recipe-image">${recipe.name.charAt(0)}</div>`
+                        }
+                        <div class="recipe-content">
+                            <div class="recipe-name">${recipe.name}</div>
+                            <div class="info-row">
+                                <span class="info-label">Preparados:</span>
+                                <span>${recipe.preparedCount} platos</span>
+                            </div>
+                            <div class="info-row" style="display: block; margin: 10px 0;">
+                                <span class="info-label">Ingredientes:</span>
+                                <div style="font-size: 0.85em; margin-top: 5px;">${ingredientsList}</div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div style="font-weight: 600; margin-bottom: 5px;">Precios:</div>
+                                <div style="font-size: 0.85em;">
+                                    ⭐ ${recipe.prices[1]}€ | ⭐⭐ ${recipe.prices[2]}€ | ⭐⭐⭐ ${recipe.prices[3]}€<br>
+                                    ⭐⭐⭐⭐ ${recipe.prices[4]}€ | ⭐⭐⭐⭐⭐ ${recipe.prices[5]}€
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-small btn-accent" onclick="editRecipe(${recipe.id})">Editar</button>
+                                <button class="btn btn-small btn-danger" onclick="deleteRecipe(${recipe.id})">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('search-recipes').addEventListener('input', function(e) {
+            renderRecipes(e.target.value);
+        });
+
+        function editRecipe(id) {
+            const recipe = recipes.find(r => r.id === id);
+            if (!recipe) return;
+
+            document.getElementById('edit-recipe-id').value = recipe.id;
+            document.getElementById('edit-recipe-name').value = recipe.name;
+            document.getElementById('edit-recipe-photo').value = recipe.photo || '';
+            document.getElementById('edit-price-1').value = recipe.prices[1];
+            document.getElementById('edit-price-2').value = recipe.prices[2];
+            document.getElementById('edit-price-3').value = recipe.prices[3];
+            document.getElementById('edit-price-4').value = recipe.prices[4];
+            document.getElementById('edit-price-5').value = recipe.prices[5];
+
+            const container = document.getElementById('edit-ingredients-list');
+            container.innerHTML = '';
+            recipe.ingredients.forEach(ing => {
+                const ingredientRow = document.createElement('div');
+                ingredientRow.className = 'ingredient-row';
+                ingredientRow.innerHTML = `
+                    <select class="ingredient-select" required>
+                        <option value="">-- Seleccionar recurso --</option>
+                        ${resources.map(r => `<option value="${r.id}" ${r.id === ing.resourceId ? 'selected' : ''}>${r.name}</option>`).join('')}
+                    </select>
+                    <input type="number" class="ingredient-qty" min="1" value="${ing.quantity}" placeholder="Cantidad" required>
+                    <button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">X</button>
+                `;
+                container.appendChild(ingredientRow);
+            });
+
+            document.getElementById('edit-recipe-modal').classList.add('active');
+        }
+
+        function addEditIngredient() {
+            const container = document.getElementById('edit-ingredients-list');
+            const ingredientRow = document.createElement('div');
+            ingredientRow.className = 'ingredient-row';
+            ingredientRow.innerHTML = `
+                <select class="ingredient-select" required>
+                    <option value="">-- Seleccionar recurso --</option>
+                    ${resources.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+                </select>
+                <input type="number" class="ingredient-qty" min="1" value="1" placeholder="Cantidad" required>
+                <button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">X</button>
+            `;
+            container.appendChild(ingredientRow);
+        }
+
+        function closeEditRecipeModal() {
+            document.getElementById('edit-recipe-modal').classList.remove('active');
+        }
+
+        document.getElementById('edit-recipe-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('edit-recipe-id').value);
+            const index = recipes.findIndex(r => r.id === id);
+            
+            const ingredientRows = document.querySelectorAll('#edit-ingredients-list .ingredient-row');
+            const ingredients = [];
+            
+            ingredientRows.forEach(row => {
+                const resourceId = parseInt(row.querySelector('.ingredient-select').value);
+                const qty = parseInt(row.querySelector('.ingredient-qty').value);
+                if (resourceId && qty) {
+                    ingredients.push({ resourceId, quantity: qty });
+                }
+            });
+
+            if (ingredients.length === 0) {
+                alert('Debes agregar al menos un ingrediente');
+                return;
+            }
+            
+            if (index !== -1) {
+                recipes[index] = {
+                    ...recipes[index],
+                    name: document.getElementById('edit-recipe-name').value,
+                    photo: document.getElementById('edit-recipe-photo').value,
+                    ingredients: ingredients,
+                    prices: {
+                        1: parseInt(document.getElementById('edit-price-1').value),
+                        2: parseInt(document.getElementById('edit-price-2').value),
+                        3: parseInt(document.getElementById('edit-price-3').value),
+                        4: parseInt(document.getElementById('edit-price-4').value),
+                        5: parseInt(document.getElementById('edit-price-5').value)
+                    }
+                };
+
+                localStorage.setItem('recipes', JSON.stringify(recipes));
+                renderRecipes();
+                closeEditRecipeModal();
+                alert('✅ Receta actualizada!');
+            }
+        });
+
+        function deleteRecipe(id) {
+            if (confirm('¿Estás seguro de eliminar esta receta?')) {
+                recipes = recipes.filter(r => r.id !== id);
+                localStorage.setItem('recipes', JSON.stringify(recipes));
+                renderRecipes();
+            }
+        }
+
+        // PRODUCTOS PREPARADOS
+        function setProductType(type) {
+            currentProductType = type;
+            document.querySelectorAll('.product-type-toggle .toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            if (type === 'recipe') {
+                document.getElementById('recipe-select-group').style.display = 'block';
+                document.getElementById('resource-select-group').style.display = 'none';
+                document.getElementById('product-recipe').required = true;
+                document.getElementById('product-resource').required = false;
+            } else {
+                document.getElementById('recipe-select-group').style.display = 'none';
+                document.getElementById('resource-select-group').style.display = 'block';
+                document.getElementById('product-recipe').required = false;
+                document.getElementById('product-resource').required = true;
+            }
+        }
+
+        function updateProductSelectors() {
+            const recipeSelect = document.getElementById('product-recipe');
+            recipeSelect.innerHTML = '<option value="">-- Seleccionar --</option>' +
+                recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+            const resourceSelect = document.getElementById('product-resource');
+            resourceSelect.innerHTML = '<option value="">-- Seleccionar --</option>' +
+                resources.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        }
+
+        document.getElementById('product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const quantity = parseInt(document.getElementById('product-quantity').value);
+            const stars = parseInt(document.getElementById('product-stars').value);
+            const sold = document.getElementById('product-sold').checked;
+            
+            let product = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                type: currentProductType,
+                quantity: quantity,
+                stars: stars,
+                sold: sold,
+                price: 0
+            };
+
+            if (currentProductType === 'recipe') {
+                const recipeId = parseInt(document.getElementById('product-recipe').value);
+                const recipe = recipes.find(r => r.id === recipeId);
+                if (recipe) {
+                    product.recipeId = recipeId;
+                    product.name = recipe.name;
+                    if (stars > 0) {
+                        product.price = recipe.prices[stars] * quantity;
+                    }
+                    
+                    // Actualizar contador de platos preparados
+                    recipe.preparedCount += quantity;
+                    localStorage.setItem('recipes', JSON.stringify(recipes));
+                }
+            } else {
+                const resourceId = parseInt(document.getElementById('product-resource').value);
+                const resource = resources.find(r => r.id === resourceId);
+                if (resource) {
+                    product.resourceId = resourceId;
+                    product.name = resource.name;
+                    
+                    // Usar precio por estrellas si está disponible y se seleccionaron estrellas
+                    if (stars > 0 && resource.starPrices && resource.starPrices[stars] > 0) {
+                        product.price = resource.starPrices[stars] * quantity;
+                    } else {
+                        product.price = resource.price * quantity;
+                    }
+                    
+                    // Actualizar inventario
+                    if (sold) {
+                        resource.inventory = Math.max(0, resource.inventory - quantity);
+                    } else {
+                        resource.inventory += quantity;
+                    }
+                    localStorage.setItem('resources', JSON.stringify(resources));
+                }
+            }
+
+            products.push(product);
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            this.reset();
+            document.getElementById('product-sold').checked = false;
+            updateProductStats();
+            alert('✅ Producto registrado exitosamente!');
+        });
+
+        function updateProductStats() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            let statsToday = 0, statsWeek = 0, statsMonth = 0, statsTotal = 0;
+            let totalCreated = 0, totalSold = 0, totalRevenue = 0;
+
+            products.forEach(p => {
+                const productDate = new Date(p.date);
+                const productDay = new Date(productDate.getFullYear(), productDate.getMonth(), productDate.getDate());
+                
+                totalCreated += p.quantity;
+                if (p.sold) {
+                    totalSold += p.quantity;
+                    totalRevenue += p.price;
+                }
+
+                if (productDay.getTime() === today.getTime()) {
+                    statsToday += p.quantity;
+                }
+                if (productDate >= weekAgo) {
+                    statsWeek += p.quantity;
+                }
+                if (productDate >= monthStart) {
+                    statsMonth += p.quantity;
+                }
+                statsTotal += p.quantity;
+            });
+
+            document.getElementById('stat-today').textContent = statsToday;
+            document.getElementById('stat-week').textContent = statsWeek;
+            document.getElementById('stat-month').textContent = statsMonth;
+            document.getElementById('stat-total').textContent = statsTotal;
+            document.getElementById('total-created').textContent = totalCreated;
+            document.getElementById('total-sold').textContent = totalSold;
+            document.getElementById('total-revenue').textContent = totalRevenue + '€';
+        }
+
+        // TEMPORIZADORES
+        let activeTimerIntervals = {};
+
+        document.getElementById('timer-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const hours = parseInt(document.getElementById('timer-hours').value) || 0;
+            const minutes = parseInt(document.getElementById('timer-minutes').value) || 0;
+            const seconds = parseInt(document.getElementById('timer-seconds').value) || 0;
+            
+            const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+            
+            if (totalSeconds === 0) {
+                alert('Debes establecer al menos un segundo');
+                return;
+            }
+
+            const timer = {
+                id: Date.now(),
+                name: document.getElementById('timer-name').value,
+                totalSeconds: totalSeconds,
+                remainingSeconds: totalSeconds,
+                startTime: Date.now(),
+                active: true
+            };
+
+            timers.push(timer);
+            localStorage.setItem('timers', JSON.stringify(timers));
+            
+            this.reset();
+            renderActiveTimers();
+            alert('✅ Temporizador iniciado!');
+        });
+
+        function renderActiveTimers() {
+            const container = document.getElementById('active-timers');
+            const activeTimers = timers.filter(t => t.active);
+
+            if (activeTimers.length === 0) {
+                container.innerHTML = '<div class="no-results">No hay temporizadores activos</div>';
+                return;
+            }
+
+            container.innerHTML = activeTimers.map(timer => {
+                const elapsed = Math.floor((Date.now() - timer.startTime) / 1000);
+                const remaining = Math.max(0, timer.totalSeconds - elapsed);
+                const hours = Math.floor(remaining / 3600);
+                const minutes = Math.floor((remaining % 3600) / 60);
+                const seconds = remaining % 60;
+
+                return `
+                    <div class="timer-card" id="timer-${timer.id}">
+                        <div class="timer-name">⏰ ${timer.name}</div>
+                        <div class="timer-display" id="display-${timer.id}">
+                            ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}
+                        </div>
+                        <div class="timer-controls">
+                            <button class="btn btn-danger btn-small" onclick="stopTimer(${timer.id})">Detener</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Iniciar intervalos para actualizar los temporizadores
+            activeTimers.forEach(timer => {
+                if (activeTimerIntervals[timer.id]) {
+                    clearInterval(activeTimerIntervals[timer.id]);
+                }
+
+                activeTimerIntervals[timer.id] = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - timer.startTime) / 1000);
+                    const remaining = Math.max(0, timer.totalSeconds - elapsed);
+                    
+                    const hours = Math.floor(remaining / 3600);
+                    const minutes = Math.floor((remaining % 3600) / 60);
+                    const seconds = remaining % 60;
+
+                    const displayElement = document.getElementById(`display-${timer.id}`);
+                    if (displayElement) {
+                        displayElement.textContent = 
+                            `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    }
+
+                    if (remaining === 0) {
+                        clearInterval(activeTimerIntervals[timer.id]);
+                        playTimerSound();
+                        alert(`⏰ ¡Temporizador finalizado! ${timer.name}`);
+                        stopTimer(timer.id);
+                    }
+                }, 1000);
+            });
+        }
+
+        function stopTimer(id) {
+            const index = timers.findIndex(t => t.id === id);
+            if (index !== -1) {
+                timers[index].active = false;
+                localStorage.setItem('timers', JSON.stringify(timers));
+                
+                if (activeTimerIntervals[id]) {
+                    clearInterval(activeTimerIntervals[id]);
+                    delete activeTimerIntervals[id];
+                }
+                
+                renderActiveTimers();
+            }
+        }
+
+        function playTimerSound() {
+            // Crear un sonido de notificación simple
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // OBJETIVOS
+        function showObjectiveTab(tab) {
+            currentObjectiveTab = tab;
+            document.querySelectorAll('.objectives-tabs .tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.objectives-list').forEach(list => {
+                list.style.display = 'none';
+            });
+            document.getElementById(`objectives-${tab}`).style.display = 'block';
+        }
+
+        function openObjectiveModal() {
+            document.getElementById('objective-type').value = currentObjectiveTab;
+            document.getElementById('objective-modal').classList.add('active');
+        }
+
+        function closeObjectiveModal() {
+            document.getElementById('objective-modal').classList.remove('active');
+            document.getElementById('objective-form').reset();
+            document.getElementById('objective-items-list').innerHTML = '';
+        }
+
+        function addObjectiveItem() {
+            const container = document.getElementById('objective-items-list');
+            const itemRow = document.createElement('div');
+            itemRow.className = 'ingredient-row';
+            itemRow.innerHTML = `
+                <input type="text" class="item-name" placeholder="Nombre del ítem" required>
+                <input type="number" class="item-total" min="1" value="1" placeholder="Total" required>
+                <button type="button" class="btn btn-danger btn-small" onclick="this.parentElement.remove()">X</button>
+            `;
+            container.appendChild(itemRow);
+        }
+
+        document.getElementById('objective-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('objective-type').value;
+            const itemRows = document.querySelectorAll('#objective-items-list .ingredient-row');
+            const items = [];
+            
+            itemRows.forEach(row => {
+                const name = row.querySelector('.item-name').value;
+                const total = parseInt(row.querySelector('.item-total').value);
+                if (name && total) {
+                    items.push({ name, total, progress: 0 });
+                }
+            });
+
+            const objective = {
+                id: Date.now(),
+                name: document.getElementById('objective-name').value,
+                total: parseInt(document.getElementById('objective-total').value),
+                progress: parseInt(document.getElementById('objective-progress').value),
+                items: items,
+                completed: false
+            };
+
+            objectives[type].push(objective);
+            localStorage.setItem('objectives', JSON.stringify(objectives));
+            
+            closeObjectiveModal();
+            renderObjectives();
+            alert('✅ Objetivo creado!');
+        });
+
+        function renderObjectives() {
+            ['diarios', 'semanales', 'mensuales'].forEach(type => {
+                const container = document.getElementById(`objectives-${type}`);
+                const typeObjectives = objectives[type] || [];
+
+                if (typeObjectives.length === 0) {
+                    container.innerHTML = '<div class="no-results">No hay objetivos</div>';
+                    return;
+                }
+
+                container.innerHTML = typeObjectives.map(obj => {
+                    const percentage = Math.min(100, Math.round((obj.progress / obj.total) * 100));
+                    
+                    return `
+                        <div class="objective-card ${obj.completed ? 'completed' : ''}">
+                            <div class="objective-header">
+                                <div class="objective-name">${obj.name}</div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button class="btn btn-small btn-accent" onclick="updateObjectiveProgress(${obj.id}, '${type}')">Actualizar</button>
+                                    <button class="btn btn-small ${obj.completed ? '' : 'btn-danger'}" onclick="toggleObjectiveComplete(${obj.id}, '${type}')">
+                                        ${obj.completed ? '✓ Completado' : 'Marcar'}
+                                    </button>
+                                    <button class="btn btn-small btn-danger" onclick="deleteObjective(${obj.id}, '${type}')">X</button>
+                                </div>
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span>Progreso: ${obj.progress} / ${obj.total}</span>
+                                    <span>${percentage}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${percentage}%"></div>
+                                </div>
+                            </div>
+                            ${obj.items.length > 0 ? `
+                                <div style="margin-top: 15px;">
+                                    <div style="font-weight: 600; margin-bottom: 10px;">Ítems:</div>
+                                    ${obj.items.map((item, idx) => {
+                                        const itemPercentage = Math.min(100, Math.round((item.progress / item.total) * 100));
+                                        return `
+                                            <div class="objective-item">
+                                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                                    <span>${item.name}</span>
+                                                    <span>${item.progress} / ${item.total} (${itemPercentage}%)</span>
+                                                </div>
+                                                <div class="progress-bar">
+                                                    <div class="progress-fill" style="width: ${itemPercentage}%"></div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function updateObjectiveProgress(id, type) {
+            const objective = objectives[type].find(o => o.id === id);
+            if (!objective) return;
+
+            const newProgress = prompt(`Progreso actual: ${objective.progress}/${objective.total}\n\nIngresa el nuevo progreso:`, objective.progress);
+            if (newProgress === null) return;
+
+            const progress = parseInt(newProgress);
+            if (isNaN(progress) || progress < 0) {
+                alert('Ingresa un número válido');
+                return;
+            }
+
+            objective.progress = progress;
+            
+            if (progress >= objective.total) {
+                objective.completed = true;
+            }
+
+            // Actualizar ítems si existen
+            if (objective.items.length > 0) {
+                objective.items.forEach((item, idx) => {
+                    const itemProgress = prompt(`Ítem: ${item.name}\nProgreso actual: ${item.progress}/${item.total}\n\nIngresa el nuevo progreso:`, item.progress);
+                    if (itemProgress !== null) {
+                        const prog = parseInt(itemProgress);
+                        if (!isNaN(prog) && prog >= 0) {
+                            item.progress = prog;
+                        }
+                    }
+                });
+            }
+
+            localStorage.setItem('objectives', JSON.stringify(objectives));
+            renderObjectives();
+        }
+
+        function toggleObjectiveComplete(id, type) {
+            const objective = objectives[type].find(o => o.id === id);
+            if (objective) {
+                objective.completed = !objective.completed;
+                localStorage.setItem('objectives', JSON.stringify(objectives));
+                renderObjectives();
+            }
+        }
+
+        function deleteObjective(id, type) {
+            if (confirm('¿Estás seguro de eliminar este objetivo?')) {
+                objectives[type] = objectives[type].filter(o => o.id !== id);
+                localStorage.setItem('objectives', JSON.stringify(objectives));
+                renderObjectives();
+            }
+        }
+
+        // Inicializar la aplicación
+        window.addEventListener('load', function() {
+            renderResources();
+            renderRecipes();
+            updateProductStats();
+            renderActiveTimers();
+            renderObjectives();
+        });
+    </script>
+</body>
+</html>
